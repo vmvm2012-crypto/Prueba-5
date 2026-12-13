@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caudal UTA">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Caudal en ventiladores UTA</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--deep:#0b1220;--line:#334155;--tx:#f1f5f9;--mut:#94a3b8;--sky:#38bdf8;--grn:#34d399;--red:#fb7185;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
+header{padding:16px;border-bottom:1px solid var(--line);background:var(--deep)}
+header h1{margin:0;font-size:1.15rem}
+header p{margin:2px 0 0;color:var(--mut);font-size:.8rem}
+main{max-width:960px;margin:0 auto;padding:16px;display:grid;gap:16px}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr;align-items:start}.wide{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px}
+h2{margin:0;font-size:.95rem;color:var(--sky)}
+label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
+input[type=text],input[type=number]{width:100%;background:var(--deep);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus,button:focus-visible{outline:2px solid var(--sky);outline-offset:1px}
+input[readonly]{color:var(--mut);border-style:dashed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--deep);color:var(--mut);border:0;padding:10px;font:inherit;font-size:.85rem}
+.seg button[aria-pressed=true]{background:var(--sky);color:#06222f;font-weight:600}
+.hint{font-size:.75rem;color:var(--mut);margin:0}
+.warn{color:var(--red)}
+.chk{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--tx);margin:0}
+.big{font:800 2.6rem/1 ui-monospace,Menlo,Consolas,monospace}
+.big small{font:500 1rem system-ui;color:var(--mut)}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.units div{background:var(--deep);border-radius:8px;padding:8px 10px;font-size:.72rem;color:var(--mut)}
+.units b{display:block;color:var(--tx);font:700 1rem ui-monospace,Menlo,Consolas,monospace}
+.calc{background:var(--deep);border-radius:8px;padding:10px;font:.78rem/1.6 ui-monospace,Menlo,Consolas,monospace;color:#cbd5e1;overflow-wrap:anywhere}
+.badge{font-size:.75rem;color:var(--sky)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#334155;color:var(--tx);font:inherit;font-weight:600;padding:0 14px}
+.btn.pri{background:#0284c7;border-color:#0284c7}
+.btn[hidden]{display:none}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:420px}
+th{text-align:left;color:var(--mut);font-weight:500;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid #263449;font-family:ui-monospace,Menlo,Consolas,monospace}
+td.n{font-family:system-ui}td small{display:block;color:var(--mut)}
+td button{background:none;border:0;color:var(--red);font-size:1.1rem;min-width:32px;min-height:32px}
+.q{font-weight:700;color:#fff;text-align:right}
+.top{display:flex;justify-content:space-between;align-items:center}
+.link{background:none;border:0;color:var(--red);font:inherit;font-size:.8rem;min-height:32px}
+.ibar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--card);border:1px solid var(--sky);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:10}
+.ibar[hidden]{display:none}
+.ibar span{flex:1 1 200px;font-size:.9rem}
+.ibar .btn{flex:0 0 auto}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:12px;width:calc(100% - 32px);max-width:420px;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog ol{padding-left:20px;margin:8px 0 16px}dialog li{margin-bottom:6px}dialog p{margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Caudal en ventiladores UTA</h1>
+  <p>Medición por Factor K en el anillo de aspiración</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Ventilador y medición</h2>
+    <div>
+      <label for="tag">Equipo (opcional)</label>
+      <input id="tag" type="text" maxlength="60" placeholder="Ej. UTA-01 impulsión" autocomplete="off">
+    </div>
+    <div class="row">
+      <div><label for="k">Factor K (m³/h por √Pa)</label><input id="k" type="number" inputmode="decimal" step="any" min="0" value="150"></div>
+      <div><label for="n">Nº de ventiladores</label><input id="n" type="number" inputmode="numeric" step="1" min="1" value="1"></div>
+    </div>
+    <p class="hint">El Factor K está en la placa o en el catálogo del fabricante. Depende del modelo, así que no hay valores genéricos.</p>
+    <div>
+      <label>Dato que vas a introducir</label>
+      <div class="seg" role="group" aria-label="Dato de entrada">
+        <button type="button" id="mDp" aria-pressed="true">ΔP del anillo (Pa)</button>
+        <button type="button" id="mV" aria-pressed="false">Velocidad (m/s)</button>
+      </div>
+    </div>
+    <div class="row">
+      <div><label for="dp">Presión diferencial ΔP (Pa)</label><input id="dp" type="number" inputmode="decimal" step="any" min="0" value="93.75"></div>
+      <div><label for="v">Velocidad v (m/s)</label><input id="v" type="number" inputmode="decimal" step="any" min="0" value="12.50" readonly></div>
+    </div>
+    <p class="hint">Usa ΔP si lees el manómetro del anillo. Usa velocidad solo si es la velocidad en la tobera. El campo en gris se calcula solo.</p>
+    <div class="row">
+      <div><label for="rho">Densidad del aire ρ (kg/m³)</label><input id="rho" type="number" inputmode="decimal" step="0.01" value="1.20"></div>
+      <div><label class="chk" style="margin-top:22px"><input id="corr" type="checkbox" checked> Corregir por densidad</label></div>
+    </div>
+    <p id="rhoNote" class="hint">Estándar: 1,20 kg/m³ (20 °C, nivel del mar). La corrección √(1,20/ρ) se aplica al Factor K.</p>
+  </section>
+
+  <section class="card">
+    <div class="top"><h2>Caudal total</h2><span id="badge" class="badge" hidden></span></div>
+    <div class="big"><span id="rM3h">0</span> <small>m³/h</small></div>
+    <div class="units">
+      <div>m³/s<b id="rM3s">0</b></div>
+      <div>l/s<b id="rLs">0</b></div>
+      <div>CFM<b id="rCfm">0</b></div>
+    </div>
+    <div class="calc"><div id="f1"></div><div id="f2"></div><div id="f3"></div></div>
+    <div class="btns">
+      <button type="button" class="btn pri" id="bSave">Registrar lectura</button>
+      <button type="button" class="btn" id="bNew">Nuevo cálculo</button>
+      <button type="button" class="btn" id="bCsv">Exportar CSV</button>
+      <button type="button" class="btn" id="bInstall">Instalar app</button>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <div class="top"><h2>Protocolo de mediciones</h2><button type="button" class="link" id="bClear">Borrar todo</button></div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Equipo</th><th>K</th><th>ΔP (Pa)</th><th>v (m/s)</th><th style="text-align:right">Q (m³/h)</th><th></th></tr></thead>
+        <tbody id="hist"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="ibar" class="ibar" role="dialog" aria-label="Instalar la aplicación" hidden>
+  <span>Instala la app en tu dispositivo para usarla sin conexión.</span>
+  <button type="button" class="btn pri" id="ibarYes">Instalar</button>
+  <button type="button" class="link" id="ibarNo" style="color:var(--mut)">Ahora no</button>
+</div>
+
+<dialog id="dlg">
+  <h2>Instalar en tu dispositivo</h2>
+  <div id="dlgBody"></div>
+  <button type="button" class="btn pri" id="dlgClose" style="width:100%">Entendido</button>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'uta_measurements_v2';
+let mode = 'dp';
+let list = load();
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; } }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){} }
+const fmt = (n, d = 2) => n.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always'});
+const num = id => { const x = parseFloat($(id).value); return isFinite(x) && x > 0 ? x : 0; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function calc(){
+  const k = num('k');
+  const n = Math.max(1, Math.round(num('n')) || 1);
+  const raw = num('rho');
+  const rho = Math.min(1.6, Math.max(0.5, raw || 1.2));
+  const note = $('rhoNote');
+  if (raw && raw !== rho){
+    note.textContent = 'Densidad fuera de 0,50–1,60: se usa ' + fmt(rho, 2) + ' kg/m³.';
+    note.classList.add('warn');
+  } else {
+    note.textContent = 'Estándar: 1,20 kg/m³ (20 °C, nivel del mar). La corrección √(1,20/ρ) se aplica al Factor K.';
+    note.classList.remove('warn');
+  }
+  let dp, v;
+  if (mode === 'dp'){ dp = num('dp'); v = Math.sqrt(2 * dp / rho); $('v').value = v.toFixed(2); }
+  else { v = num('v'); dp = 0.5 * rho * v * v; $('dp').value = dp.toFixed(2); }
+  const useCorr = $('corr').checked;
+  const c = useCorr ? Math.sqrt(1.2 / rho) : 1;
+  const q1 = k * Math.sqrt(dp) * c;
+  const q = q1 * n;
+
+  $('rM3h').textContent = fmt(q, 0);
+  $('rM3s').textContent = fmt(q / 3600, 3);
+  $('rLs').textContent = fmt(q / 3.6, 1);
+  $('rCfm').textContent = fmt(q * 0.588578, 0);
+  const b = $('badge');
+  b.hidden = n < 2;
+  if (n > 1) b.textContent = n + ' vent. × ' + fmt(q1, 0) + ' m³/h';
+
+  $('f1').textContent = mode === 'dp'
+    ? 'v = √(2·' + fmt(dp, 2) + '/' + fmt(rho, 2) + ') = ' + fmt(v, 2) + ' m/s'
+    : 'ΔP = ½·' + fmt(rho, 2) + '·' + fmt(v, 2) + '² = ' + fmt(dp, 2) + ' Pa';
+  $('f2').textContent = 'Q₁ = ' + fmt(k, 1) + ' · √' + fmt(dp, 2) + (useCorr ? ' · ' + fmt(c, 3) : '') + ' = ' + fmt(q1, 1) + ' m³/h';
+  $('f3').textContent = 'Q = ' + n + ' × ' + fmt(q1, 1) + ' = ' + fmt(q, 1) + ' m³/h';
+  return {k, n, rho, dp, v, corr: useCorr, q};
+}
+
+function setMode(m){
+  mode = m;
+  $('mDp').setAttribute('aria-pressed', m === 'dp');
+  $('mV').setAttribute('aria-pressed', m === 'v');
+  $('dp').readOnly = m !== 'dp';
+  $('v').readOnly = m !== 'v';
+  calc();
+}
+
+function save(){
+  const r = calc();
+  if (!r.k || !r.dp){ alert('Introduce un Factor K y una medición mayores que cero.'); return; }
+  list.unshift({id: Date.now(), t: new Date().toISOString(), tag: $('tag').value.trim() || 'UTA-' + (list.length + 1),
+    k: r.k, n: r.n, rho: r.rho, corr: r.corr, dp: r.dp, v: r.v, q: r.q});
+  persist(); render();
+}
+
+function render(){
+  const body = $('hist');
+  if (!list.length){
+    body.innerHTML = '<tr><td colspan="6" class="n" style="text-align:center;color:#94a3b8;padding:16px">Aún no hay lecturas. Pulsa «Registrar lectura» para guardar la actual.</td></tr>';
+    return;
+  }
+  body.innerHTML = list.map(m => {
+    const d = new Date(m.t);
+    const when = d.toLocaleDateString('es-ES') + ' ' + d.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+    return '<tr><td class="n">' + esc(m.tag) + '<small>' + when + '</small></td>' +
+      '<td>' + fmt(m.k, 1) + (m.n > 1 ? ' ×' + m.n : '') + '</td>' +
+      '<td>' + fmt(m.dp, 2) + '</td><td>' + fmt(m.v, 2) + '</td>' +
+      '<td class="q">' + fmt(m.q, 0) + '</td>' +
+      '<td><button type="button" data-id="' + m.id + '" aria-label="Borrar lectura">×</button></td></tr>';
+  }).join('');
+}
+
+function csvCell(s){
+  s = String(s);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+const dec = (x, d) => Number(x).toFixed(d).replace('.', ',');
+
+function exportCsv(){
+  if (!list.length){ alert('Registra al menos una lectura antes de exportar.'); return; }
+  const head = ['Fecha', 'Hora', 'Equipo', 'Factor_K', 'Num_ventiladores', 'Densidad_kg_m3', 'Correccion_densidad', 'DeltaP_Pa', 'Velocidad_m_s', 'Caudal_total_m3_h'];
+  const rows = list.map(m => {
+    const d = new Date(m.t);
+    return [d.toLocaleDateString('es-ES'), d.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'}),
+      csvCell(m.tag), dec(m.k, 2), m.n, dec(m.rho, 2), m.corr ? 'Sí' : 'No', dec(m.dp, 2), dec(m.v, 2), dec(m.q, 0)].join(';');
+  });
+  const blob = new Blob(['\ufeff' + [head.join(';')].concat(rows).join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const name = 'mediciones_caudal_uta_' + new Date().toISOString().slice(0, 10) + '.csv';
+  const file = new File([blob], name, {type: 'text/csv'});
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})){
+    navigator.share({files: [file], title: 'Mediciones de caudal UTA'})
+      .catch(err => { if (err.name !== 'AbortError') downloadBlob(blob, name); });
+    return;
+  }
+  downloadBlob(blob, name);
+}
+function downloadBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+['k', 'n', 'rho', 'dp', 'v'].forEach(id => $(id).addEventListener('input', calc));
+$('corr').addEventListener('change', calc);
+$('mDp').addEventListener('click', () => setMode('dp'));
+$('mV').addEventListener('click', () => setMode('v'));
+function resetFields(){
+  $('tag').value = '';
+  $('k').value = '';
+  $('n').value = '1';
+  $('dp').value = '';
+  $('v').value = '';
+  $('rho').value = '1.20';
+  $('corr').checked = true;
+  setMode('dp');
+  $('tag').focus();
+}
+$('bNew').addEventListener('click', resetFields);
+$('bSave').addEventListener('click', save);
+$('bCsv').addEventListener('click', exportCsv);
+$('bClear').addEventListener('click', () => {
+  if (list.length && confirm('¿Borrar todas las lecturas guardadas?')){ list = []; persist(); render(); }
+});
+$('hist').addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.id;
+  if (id){ list = list.filter(m => String(m.id) !== id); persist(); render(); }
+});
+
+let deferred = null;
+const DKEY = 'uta_install_dismissed';
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isStandalone) $('bInstall').hidden = true;
+
+function recentlyDismissed(){
+  try { return Date.now() - Number(localStorage.getItem(DKEY) || 0) < 7 * 864e5; } catch(e){ return false; }
+}
+function showBar(){
+  if (isStandalone || recentlyDismissed() || !location.protocol.startsWith('http')) return;
+  $('ibar').hidden = false;
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; showBar(); });
+window.addEventListener('appinstalled', () => { $('bInstall').hidden = true; $('ibar').hidden = true; deferred = null; });
+if (isIOS) setTimeout(showBar, 2500);
+
+function showGuide(){
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  let t;
+  if (!location.protocol.startsWith('http')){
+    t = '<p>Para instalarla, publica la carpeta con HTTPS (GitHub Pages, Netlify o Vercel) y abre esa dirección desde tu dispositivo.</p>';
+  } else if (ios){
+    t = '<p>En iPhone o iPad:</p><ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.</li></ol>';
+  } else if (android){
+    t = '<p>En Android (Chrome):</p><ol><li>Toca el menú <b>⋮</b> arriba a la derecha.</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li></ol>';
+  } else {
+    t = '<p>En PC (Chrome o Edge):</p><ol><li>Pulsa el icono de instalar que aparece a la derecha de la barra de direcciones.</li><li>Si no aparece, abre el menú ⋮ y busca <b>Instalar Caudal UTA</b> en «Guardar y compartir» o «Aplicaciones».</li></ol>';
+  }
+  $('dlgBody').innerHTML = t;
+  $('dlg').showModal();
+}
+async function installApp(){
+  $('ibar').hidden = true;
+  if (deferred){ deferred.prompt(); await deferred.userChoice; deferred = null; }
+  else showGuide();
+}
+$('bInstall').addEventListener('click', installApp);
+$('ibarYes').addEventListener('click', installApp);
+$('ibarNo').addEventListener('click', () => {
+  $('ibar').hidden = true;
+  try { localStorage.setItem(DKEY, String(Date.now())); } catch(e){}
+});
+$('dlgClose').addEventListener('click', () => $('dlg').close());
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+setMode('dp');
+render();
+</script>
+</body>
+</html>

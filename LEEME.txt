@@ -1,0 +1,31 @@
+CALCULADORA DE CAUDAL EN VENTILADORES UTA (app web instalable)
+
+Archivos: index.html, manifest.json, sw.js, icons/ (4 PNG).
+Mantén todos en la misma carpeta.
+
+USO RAPIDO EN PC
+Abre index.html con doble clic. Funciona sin internet, pero sin instalar
+ni modo offline de app (el navegador no permite service workers en file://).
+
+INSTALAR EN EL MOVIL (requiere publicar la carpeta con HTTPS)
+1. Sube la carpeta completa a GitHub Pages, Netlify o Vercel (gratis).
+2. Abre la URL en el movil.
+   - Pulsa el botón "Instalar app" de la propia aplicación: en Android y PC
+     (Chrome/Edge) abre la instalación directa; en iPhone muestra los pasos
+     (Safari > Compartir > Añadir a pantalla de inicio).
+   - En móvil, "Exportar CSV" abre el menú Compartir (WhatsApp, correo, Drive...).
+     En PC descarga el archivo.
+3. La primera visita guarda todo en caché; después funciona sin cobertura.
+
+ACTUALIZAR: tras cambiar archivos, sube el número de CACHE en sw.js
+(uta-caudal-v1 -> v2) para que los móviles descarguen la nueva versión.
+
+FORMULA: Q = n · K · √(ΔP · 1,20/ρ)   [Q en m³/h, ΔP en Pa, ρ en kg/m³]
+Los datos se guardan solo en el navegador del dispositivo.
+
+AVISO DE INSTALACION
+Al abrir la web publicada aparece un aviso "Instalar" abajo. En Android y PC
+(Chrome/Edge) instala con un toque; en iPhone muestra los pasos de Safari.
+"Ahora no" lo oculta durante 7 días. El navegador decide cuándo permite el
+aviso nativo (necesita HTTPS y algo de uso), por eso el botón "Instalar app"
+sigue siempre disponible.
